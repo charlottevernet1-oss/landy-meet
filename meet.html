@@ -100,7 +100,7 @@ const linkFor=()=>DEMO?'https://your-site/meet.html#e=demo':location.href.split(
 
 function home(){key=null;ev=null;editing=false;clearTimeout(timer);if(!DEMO)history.replaceState(null,'',location.pathname+location.search);
   const L=DEMO?Object.entries(D).map(([k,o])=>({key:k,token:'h-'+k,title:o.e.title,starts:o.e.starts})):hosted();
-  show(el('div',{className:'body'},el('h1',{textContent:'Your meet-ups'}),btn('New meet-up',()=>form(),'go'),...(L.length?L.slice().sort((a,b)=>b.starts<a.starts?-1:1).map(h=>{const t=tile(h.starts),b=el('button',{className:'ev when',type:'button',onclick:()=>openEvent(h.key,h.token)},t,el('div',{},el('h3',{textContent:h.title}),el('small',{textContent:when(h.starts).full+', '+when(h.starts).t})));return b}):[el('p',{textContent:'None yet. Make one, then send the link to other drivers.'})])))}
+  show(el('div',{className:'body'},el('h1',{textContent:L.length?'Your meet-ups':'Landy meet-ups'}),...(L.length?L.slice().sort((a,b)=>b.starts<a.starts?-1:1).map(h=>{const t=tile(h.starts),b=el('button',{className:'ev when',type:'button',onclick:()=>openEvent(h.key,h.token)},t,el('div',{},el('h3',{textContent:h.title}),el('small',{textContent:when(h.starts).full+', '+when(h.starts).t})));return b}):[el('p',{textContent:'Meet-ups are organised in the Landy Assist app. To see one and reply, open the link you were sent or scan the QR code on the Landy\'s screen.'})])))}
 
 // ---- create or change
 function form(e){editing=true;clearTimeout(timer);const p2=n=>String(n).padStart(2,'0'),d=e?new Date(e.starts):sat,f=(id,label,o)=>{const i=el(o.rows?'textarea':'input',{id,...o});return el('label',{},label,i)};
