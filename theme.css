@@ -1,0 +1,37 @@
+/* The Landy Assist app's look, shared by every page: Rubik, the logo's grey (Forest green when the
+   phone is dark), panels a shade lighter than the page with no outline, and ink pill buttons.
+   Colours are the app's defaults (Theme.kt: the Grey and Forest backgrounds, the Ink highlight). */
+@font-face{font-family:Rubik;src:url(fonts/rubik_regular.ttf) format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:Rubik;src:url(fonts/rubik_medium.ttf) format('truetype');font-weight:500;font-display:swap}
+@font-face{font-family:Rubik;src:url(fonts/rubik_semibold.ttf) format('truetype');font-weight:600 700;font-display:swap}
+
+:root{color-scheme:light dark;
+  --bg:light-dark(#C6C6C6,#111A15);--panel:light-dark(#D1D1D1,#1B2820);--panel2:light-dark(#DBDBDB,#26362C);
+  --ink:light-dark(#1E1E1E,#FFFFFF);--mute:light-dark(#4A4A4A,#93A196);--line:light-dark(#AAAAAA,#34463A);
+  --glow:light-dark(#1E1E1E,#EDEDED);--on:light-dark(#FFFFFF,#151716);
+  --rt:light-dark(#1F6FD1,#5AA9FF);--bad:light-dark(#D32F2F,#FF5A52);--warn:light-dark(#D2512B,#FF7A59);--ok:light-dark(#2E8A4F,#7FCB8F);
+  /* the dashboard's see-through panels: a slight top-to-bottom shade at 75% */
+  --g1:light-dark(rgb(211 211 211/.75),rgb(38 51 43/.75));--g2:light-dark(rgb(209 209 209/.75),rgb(27 40 32/.75));
+  /* the pretend map */
+  --land:light-dark(#E4E2D8,#1E2A22);--wood:light-dark(#CBD9BA,#2A3F2F);--water:light-dark(#A9C8DC,#1C3A52);--contour:light-dark(#B99872,#6E5638);--road:light-dark(#6E5A44,#C9A46F)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Rubik,system-ui,sans-serif;font-weight:600;line-height:1.12;margin:0;overflow-wrap:anywhere;letter-spacing:-.01em}
+h1{font-size:34px}h2{font-size:23px}h3{font-size:19px}p{margin:0;overflow-wrap:anywhere}
+small{font-size:13px;color:var(--mute);display:block}
+button,.b,input,textarea{font:inherit;color:inherit}
+button,.b{min-height:48px;padding:8px 16px;border:0;border-radius:16px;background:var(--panel2);font-weight:500;cursor:pointer;text-decoration:none}
+.go,button.go,button[aria-pressed=true]{background:var(--glow);color:var(--on);font-weight:600}
+.go{border-radius:99px}
+button:disabled{opacity:.5}
+input,textarea{width:100%;font-size:16px;min-height:48px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);padding:10px 14px}
+input::placeholder,textarea::placeholder{color:var(--mute);opacity:.8}
+:focus-visible{outline:3px solid var(--rt);outline-offset:2px}
+.glass{background:linear-gradient(var(--g1),var(--g2));border-radius:24px}
+
+/* the survey-map lines behind every page (contours.js) */
+#contours{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

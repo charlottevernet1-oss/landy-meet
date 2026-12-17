@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Landy meet-ups</title>
+<meta name="claude:search" content="Meet-up planner for Landy Assist. A driver creates an event with a time and a place on a map and shares a link; other drivers reply going, maybe or can't, with their vehicle, and join the live convoy map on the day. Runs on sample data until connected to a database. Green and amber, made for phones; an event invite and RSVP page.">
+<meta name="theme-color" content="#C6C6C6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111A15" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="theme.css">
+<style>
+body{overflow-x:clip}
+button,.b{display:grid;place-items:center;text-align:center}
+textarea{min-height:88px;resize:vertical}
+label{display:grid;gap:6px;font-weight:500}
+main{max-width:980px;margin:auto;padding:12px 12px 60px;display:grid;gap:12px;min-height:100vh;align-content:start}
+#v{display:grid;gap:12px}
+#demo{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 12px 10px 18px;background:linear-gradient(var(--g1),var(--g2));border-radius:24px}#demo small{flex:1 1 180px}#demo div{display:flex;gap:6px}#demo button{min-height:44px;border-radius:99px;padding:8px 16px}
+.map{position:relative;height:250px;overflow:hidden;background:var(--land);user-select:none;-webkit-user-select:none;border-radius:28px}.map.pick{touch-action:none;cursor:grab;border-radius:20px}
+.map img{position:absolute;max-width:none;pointer-events:none}.map>svg{position:absolute;pointer-events:none;overflow:visible}
+.map .x{position:absolute;left:50%;top:50%;width:40px;height:50px;margin:-50px -20px}
+.map small{position:absolute;right:10px;bottom:8px;background:var(--panel);color:var(--mute);font-size:12px;padding:0 8px;border-radius:99px}
+.map div{position:absolute;right:8px;top:8px;display:grid;gap:6px}.map button{width:44px;min-height:44px;padding:0;font-size:22px;background:var(--panel);border-radius:99px;box-shadow:0 2px 6px #0003}
+.body{display:grid;gap:18px}
+#v>.body:not(:has(.cols)),.cols>.stack{background:linear-gradient(var(--g1),var(--g2));border-radius:28px;padding:22px 20px}
+.when{display:flex;gap:14px;align-items:center}.when>div:first-child{background:var(--glow);color:var(--on);border-radius:18px;width:72px;padding:10px 0;text-align:center;font:600 30px/1 Rubik,sans-serif;flex:none}.when>div:first-child span{display:block;font-size:15px;font-weight:500;margin-bottom:3px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.two button,.two .b,.three button,.stack>button,.body>button{border-radius:99px}.two button,.two .b{font-size:15px}
+.stack{display:grid;gap:12px}.note{white-space:pre-wrap}.warn{color:var(--bad);font-weight:500}
+.live{background:var(--ink);color:var(--bg);border-radius:22px;padding:18px;display:grid;gap:12px}.live .go{background:var(--bg);color:var(--ink)}
+.cols{display:grid;gap:12px}@media(min-width:760px){.cols{grid-template-columns:1.2fr 1fr;align-items:start}.map{height:300px}h1{font-size:40px}main{padding-top:20px}}
+.g{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:10px 0}.g>div{flex:1}.g b{font-weight:500}.g button{min-height:40px;font-size:14px;border-radius:99px}
+.ev{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--panel2);padding:12px;border-radius:20px}.ev.when{display:flex}
+#toast{position:fixed;left:16px;right:16px;bottom:20px;margin:auto;width:fit-content;background:var(--ink);color:var(--bg);border-radius:99px;padding:10px 20px;font-weight:500;z-index:5}
+</style>
+</head>
+<body>
+<main><div id="demo" hidden><small>Sample meet-up with made-up people. Nothing is sent.</small><div role="group" aria-label="See it as"><button id="dH" aria-pressed="true">Driver</button><button id="dG" aria-pressed="false">Invited driver</button></div></div><div id="v"><div class="body"><h1>Landy meet-ups</h1><p>Loading…</p></div></div></main>
+<div id="toast" role="status" hidden></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="terrain"><rect x="-3000" y="-3000" width="6600" height="6360" fill="var(--land)"/><g fill="var(--wood)"><path d="M60 210C90 160 160 160 180 195S130 260 100 262S40 250 60 210Z"/><path d="M350 280C400 235 500 250 540 290S500 350 430 345S310 325 350 280Z"/><path d="M190 30C250-5 330 15 345 55S280 110 230 95S150 60 190 30Z"/></g><path d="M-3000 160C-1200 90 120 150 230 140S300 190 400 205S560 225 3600 200" fill="none" stroke="var(--water)" stroke-width="11"/><ellipse cx="105" cy="62" rx="52" ry="24" fill="var(--water)"/><g fill="none" stroke="var(--contour)"><g transform="rotate(-16 250 290)"><ellipse cx="250" cy="300" rx="30" ry="14"/><ellipse cx="250" cy="300" rx="60" ry="30"/><ellipse cx="250" cy="300" rx="92" ry="48"/></g><g transform="rotate(14 470 80)"><ellipse cx="470" cy="80" rx="26" ry="14"/><ellipse cx="470" cy="80" rx="54" ry="30"/><ellipse cx="470" cy="80" rx="84" ry="48"/></g></g><path d="M-3000 420C-900 330 -100 310 30 320C110 330 120 240 190 235S260 290 320 240S330 130 410 125S480 190 520 130S540 50 575 35C700-60 900-200 3600-900" fill="none" stroke="var(--road)" stroke-width="4" stroke-dasharray="9 5"/></g></defs></svg>
+<script src="contours.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),DEMO=!CONFIG.supabaseUrl;
+const el=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,b]of Object.entries(p))a in e?e[a]=b:e.setAttribute(a,b);e.append(...k.filter(x=>x!=null&&x!==false));return e};
+const btn=(t,f,c='')=>el('button',{type:'button',textContent:t,onclick:f,className:c});
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+const WORDS={event_not_found:"This link doesn't match a meet-up. Ask the driver to send it again.",event_cancelled:'This meet-up has been cancelled.',event_full:'This meet-up is full.',host_only:'Only the driver who made this meet-up can do that.',bad_request:'Something is missing. Check the details and try again.'};
+const say=e=>toast(WORDS[e.message]||"Can't reach the server. Check your signal and try again.");
+let tt=0;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4000)}
+
+// ---- server, or the sample one
+async function live(fn,a){const r=await fetch(CONFIG.supabaseUrl+'/rest/v1/rpc/landy_'+fn,{method:'POST',headers:{apikey:CONFIG.publicKey,'Content-Type':'application/json'},body:JSON.stringify(a)}),t=await r.text(),d=t?JSON.parse(t):null;if(!r.ok)throw new Error(d?.message||'server_error');return d}
+const sat=new Date();sat.setDate(sat.getDate()+((6-sat.getDay()+7)%7||7));sat.setHours(9,30,0,0);
+const D={};let dn=0;
+const demoNew=(k,e,g=[])=>D[k]={e:{cancelled:false,...e},g,live:false};
+demoNew('demo',{host:'You',title:'Green lanes and a bacon roll',starts:sat.toISOString(),place:'Old Mill café car park',lat:53.0563,lon:-3.9745,notes:'Meet for breakfast, leave at 10:15. Bring a tow rope and a full tank.'},[{id:'a',name:'Meg',vehicle:'Defender 90',reply:'going'},{id:'b',name:'Tom',vehicle:'Discovery 2',reply:'going'},{id:'c',name:'Ash',vehicle:'Series III',reply:'maybe'},{id:'d',name:'Lou',vehicle:'Freelander',reply:'no'}]);
+async function demo(fn,a){
+  if(fn==='event_save'){if(!a.p_token){const k='demo'+ ++dn;demoNew(k,{});a={...a,p_token:'h-'+k}}const k=a.p_token.slice(2),o=D[k],moved=o.e.starts&&(o.e.starts!==a.p_starts||o.e.place!==a.p_place||o.e.lat!==a.p_lat||o.e.lon!==a.p_lon);if(moved)o.g.forEach(g=>g.recheck=true);Object.assign(o.e,{host:a.p_host,title:a.p_title,starts:a.p_starts,place:a.p_place,lat:a.p_lat,lon:a.p_lon,notes:a.p_notes});return{invite_key:k,token:a.p_token}}
+  const k=a.p_key||a.p_token?.slice(2),o=D[k];if(!o)throw new Error('event_not_found');
+  if(fn==='event_get'){const h=a.p_token==='h-'+k,me=o.g.find(g=>g.id===a.p_token);return structuredClone({...o.e,host:h?o.e.host:o.e.host==='You'?'Landy':o.e.host,is_host:h,live:o.live,join_key:o.live&&(h||me?.reply==='going')?'demo':null,me:me?{recheck:false,...me}:null,guests:o.g})}
+  if(fn==='event_reply'){let g=o.g.find(g=>g.id===a.p_token);if(!g)o.g.push(g={id:'me'+o.g.length});Object.assign(g,{name:a.p_name,vehicle:a.p_vehicle,reply:a.p_reply,recheck:false});return{token:g.id}}
+  if(fn==='event_cancel')o.e.cancelled=true;if(fn==='event_remove')o.g=o.g.filter(g=>g.id!==a.p_guest);if(fn==='event_start')o.live=true}
+const api=DEMO?demo:live;
+
+// ---- map
+const my=lat=>{const s=Math.sin(lat*Math.PI/180);return .5-Math.log((1+s)/(1-s))/(4*Math.PI)},un=(x,y)=>({lat:Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI,lon:x*360-180});
+const BX=(-4.06+180)/360,BW=.12/360,BY=my(53.07);
+function map(lat,lon,z,pick){const C={x:(lon+180)/360,y:my(lat),z},box=el('div',{className:'map'+(pick?' pick':'')}),pool=new Map(),NS='http://www.w3.org/2000/svg';let land;
+  if(DEMO){land=document.createElementNS(NS,'svg');land.setAttribute('viewBox','0 0 600 360');land.innerHTML='<use href="#terrain"/>';box.append(land)}
+  const pin=document.createElementNS(NS,'svg');pin.setAttribute('class','x');pin.setAttribute('viewBox','0 0 40 50');pin.innerHTML='<path d="M20 49L7 29A15 15 0 1 1 33 29Z" fill="#B3261E" stroke="#fff" stroke-width="2.5"/><circle cx="20" cy="19" r="5" fill="#fff"/>';
+  box.append(pin,el('small',{textContent:DEMO?'Pretend map':CONFIG.osKey?'Contains OS data © Crown copyright and database rights '+new Date().getFullYear():'Add an OS Maps key to show the map'}));
+  const size=()=>256*2**C.z;
+  function view(){const w=box.clientWidth,h=box.clientHeight,s=size();if(!w)return;const px=(x,y)=>[(x-C.x)*s+w/2,(y-C.y)*s+h/2];
+    if(land){const[a,b]=px(BX,BY);land.style.cssText=`left:${a}px;top:${b}px;width:${BW*s}px;height:${BW*s*.6}px`;return}
+    if(!CONFIG.osKey)return;const z=Math.max(7,Math.min(CONFIG.osMaxZoom,Math.round(C.z))),n=2**z,t=s/n,use=new Set();
+    for(let x=Math.floor((C.x*s-w/2)/t);x<=(C.x*s+w/2)/t;x++)for(let y=Math.floor((C.y*s-h/2)/t);y<=(C.y*s+h/2)/t;y++){const k=z+'/'+x+'/'+y;use.add(k);let i=pool.get(k);
+      if(!i){i=el('img',{alt:'',draggable:false,src:`https://api.os.uk/maps/raster/v1/zxy/Outdoor_3857/${k}.png?key=${encodeURIComponent(CONFIG.osKey)}`});const q=i;i.onerror=()=>{q.hidden=true;setTimeout(()=>{if(pool.get(k)===q){pool.delete(k);q.remove();if(box.isConnected)view()}},10000)};pool.set(k,i);box.prepend(i)}
+      const[a,b]=px(x/n,y/n);i.style.cssText=`left:${a}px;top:${b}px;width:${t+.5}px;height:${t+.5}px`}
+    for(const[k,i]of pool)if(!use.has(k)){i.remove();pool.delete(k)}}
+  const ro=new ResizeObserver(view);ro.observe(box);
+  if(pick){const zoom=d=>{C.z=Math.max(7,Math.min(18,C.z+d));view()},a=btn('+',()=>zoom(1)),b=btn('−',()=>zoom(-1));a.ariaLabel='Zoom in';b.ariaLabel='Zoom out';box.append(el('div',{},a,b));
+    const P=new Map();box.onpointerdown=e=>{if(e.target.closest('button'))return;box.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY])};
+    box.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];P.set(e.pointerId,n);if(P.size===1){C.x-=(n[0]-o[0])/size();C.y-=(n[1]-o[1])/size();view()}else{const q=[...P].find(([k])=>k!==e.pointerId)[1],a=Math.hypot(o[0]-q[0],o[1]-q[1]),b=Math.hypot(n[0]-q[0],n[1]-q[1]);if(a>10&&b>10)zoom(Math.log2(b/a))}};
+    box.onpointerup=box.onpointercancel=e=>P.delete(e.pointerId);box.onwheel=e=>{e.preventDefault();zoom(-e.deltaY/300)}}
+  return{box,at:()=>un(C.x,C.y),go(p){C.x=(p.lon+180)/360;C.y=my(p.lat);C.z=Math.max(C.z,14);view()}}}
+
+// ---- state: which meet-up, and who am I
+let key=null,token=null,ev=null,sig='',timer=0,typed={},editing=false,ask='';
+const hosted=()=>store.get('landy-hosted')||[],mine=k=>hosted().find(h=>h.key===k)?.token||store.get('landy-ev-'+k)?.token||null;
+const when=s=>{const d=new Date(s);return{d:d.getDate(),wd:d.toLocaleDateString('en-GB',{weekday:'short'}),full:d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),t:d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}};
+const tile=s=>{const w=when(s);return el('div',{},el('span',{textContent:w.wd}),String(w.d))};
+const show=(...k)=>{$('v').replaceChildren(...k)};
+async function load(force){clearTimeout(timer);if(editing||!key)return;const k=key,t=token;
+  try{const e=await api('event_get',{p_key:k,p_token:t});if(k!==key||t!==token||editing)return;const s=JSON.stringify(e);if(force||s!==sig){sig=s;ev=e;event()}}
+  catch(e){if(k!==key||t!==token||editing)return;if(WORDS[e.message]){show(el('div',{className:'body'},el('h1',{textContent:'Landy meet-ups'}),el('p',{textContent:WORDS[e.message]}),btn('My meet-ups',home)));return}if(!ev)show(el('div',{className:'body'},el('h1',{textContent:'Landy meet-ups'}),el('p',{textContent:"Can't reach the server. Trying again…"})))}
+  timer=setTimeout(load,DEMO?3000:15000)}
+function openEvent(k,t){key=k;token=t;ev=null;sig='';typed={};editing=false;ask='';if(!DEMO&&location.hash!=='#e='+k)history.replaceState(null,'','#e='+k);load(true);scrollTo(0,0)}
+const linkFor=()=>DEMO?'https://your-site/meet.html#e=demo':location.href.split('#')[0]+'#e='+key;
+
+function home(){key=null;ev=null;editing=false;clearTimeout(timer);if(!DEMO)history.replaceState(null,'',location.pathname+location.search);
+  const L=DEMO?Object.entries(D).map(([k,o])=>({key:k,token:'h-'+k,title:o.e.title,starts:o.e.starts})):hosted();
+  show(el('div',{className:'body'},el('h1',{textContent:'Your meet-ups'}),btn('New meet-up',()=>form(),'go'),...(L.length?L.slice().sort((a,b)=>b.starts<a.starts?-1:1).map(h=>{const t=tile(h.starts),b=el('button',{className:'ev when',type:'button',onclick:()=>openEvent(h.key,h.token)},t,el('div',{},el('h3',{textContent:h.title}),el('small',{textContent:when(h.starts).full+', '+when(h.starts).t})));return b}):[el('p',{textContent:'None yet. Make one, then send the link to other drivers.'})])))}
+
+// ---- create or change
+function form(e){editing=true;clearTimeout(timer);const p2=n=>String(n).padStart(2,'0'),d=e?new Date(e.starts):sat,f=(id,label,o)=>{const i=el(o.rows?'textarea':'input',{id,...o});return el('label',{},label,i)};
+  const m=e?map(e.lat,e.lon,14,true):DEMO?map(53.0563,-3.9745,13.5,true):map(54.2,-2.9,7,true);let placed=!!e||DEMO;m.box.addEventListener('pointerdown',()=>placed=true);
+  const go=el('button',{className:'go',textContent:e?'Save changes':'Create meet-up'});
+  const F=el('form',{className:'stack',onsubmit:async x=>{x.preventDefault();const v=i=>$(i).value.trim(),st=new Date(v('fd')+'T'+v('ft'));
+      if(isNaN(st)){toast('Pick a date and time');return}if(!e&&st<new Date()){toast('That time has already passed');return}if(!placed){toast('Drag the map to put the marker on the meeting point');return}
+      go.disabled=true;const at=e&&!m.moved?.()&&Math.abs(m.at().lat-e.lat)<1e-7&&Math.abs(m.at().lon-e.lon)<1e-7?e:m.at();
+      try{const r=await api('event_save',{p_token:e?token:null,p_host:v('fh'),p_title:v('fn'),p_starts:st.toISOString(),p_place:v('fp'),p_lat:at.lat,p_lon:at.lon,p_notes:v('fo')});
+        let kept=true;if(!DEMO){store.set('landy-name',v('fh'));kept=store.set('landy-hosted',[...hosted().filter(h=>h.key!==r.invite_key),{key:r.invite_key,token:r.token,title:v('fn'),starts:st.toISOString()}])}
+        openEvent(r.invite_key,r.token);toast(!kept?"This browser can't remember you as the host. Keep this page open":e?'Saved. Guests see the change when they open the link':'Meet-up made. Now send the link')}
+      catch(er){say(er);go.disabled=false}}},
+    f('fn','What is it?',{maxLength:60,required:true,value:e?.title||'',placeholder:'Sunday green lanes'}),
+    el('div',{className:'two'},f('fd','Date',{type:'date',required:true,value:`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`}),f('ft','Meeting time',{type:'time',required:true,value:p2(d.getHours())+':'+p2(d.getMinutes())})),
+    f('fp','Meeting point',{maxLength:80,required:true,value:e?.place||'',placeholder:'Old Mill café car park'}),
+    el('div',{className:'stack'},el('small',{textContent:'Drag the map so the marker sits on the meeting point.'}),m.box,!DEMO&&navigator.geolocation?btn('Use where I am now',()=>navigator.geolocation.getCurrentPosition(p=>{placed=true;m.go({lat:p.coords.latitude,lon:p.coords.longitude})},()=>toast("Couldn't get your position"),{enableHighAccuracy:true,timeout:15000})):null),
+    f('fo','Notes (optional)',{rows:3,maxLength:500,value:e?.notes||'',placeholder:'What to bring, when you leave, how rough it gets'}),
+    f('fh','Your name',{maxLength:20,required:true,value:e?.host||(!DEMO&&store.get('landy-name'))||(DEMO?'Landy':'')}),
+    el('div',{className:'two'},btn('Back',()=>e?openEvent(key,token):home()),go));
+  show(el('div',{className:'body'},el('h1',{textContent:e?'Change the meet-up':'New meet-up'}),F));scrollTo(0,0)}
+
+// ---- the meet-up
+async function act(f){try{await f()}catch(e){say(e)}load(true)}
+const sure=(id,label,f)=>{const b=btn(ask===id?'Tap again to confirm':label,()=>{if(ask===id){ask='';f();return}ask=id;b.textContent='Tap again to confirm';setTimeout(()=>{if(ask===id){ask='';if(b.isConnected)b.textContent=label}},4000)});return b};
+async function share(){const u=linkFor(),w=when(ev.starts),t=`${ev.title}: ${w.full}, ${w.t} at ${ev.place}`;if(DEMO){toast('Once hosted, this opens your phone’s share menu');return}
+  if(navigator.share){try{await navigator.share({title:ev.title,text:t,url:u});return}catch(e){if(e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(t+'\n'+u);toast('Link copied')}catch{toast('Press and hold the link to copy it')}}
+function ics(){const c=s=>s.replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/([,;])/g,'\\$1'),u=s=>new Date(s).toISOString().replace(/[-:]|\.\d+/g,'');
+  const t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Landy Assist//Meet-up//EN','BEGIN:VEVENT','UID:'+key+'@landy-assist','DTSTAMP:'+u(Date.now()),'DTSTART:'+u(ev.starts),'SUMMARY:'+c(ev.title),'LOCATION:'+c(ev.place),'GEO:'+ev.lat+';'+ev.lon,'DESCRIPTION:'+c((ev.notes?ev.notes+'\n':'')+linkFor()),'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=el('a',{href:URL.createObjectURL(new Blob([t],{type:'text/calendar'})),download:'meet-up.ics'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+async function start(){if(DEMO)return api('event_start',{p_token:token});
+  const make=async()=>{const t=await api('create',{p_trip:ev.title,p_driver:ev.host});store.set('landyTrip',{...t,event:key});store.set('landy-'+t.join_key,{token:t.token,role:'driver',outbox:[],hide:false});return t};
+  let t=store.get('landyTrip');if(t?.event!==key)t=await make();try{await api('event_start',{p_token:token,p_trip_token:t.token})}catch(e){if(!['trip_ended','not_joined','removed'].includes(e.message))throw e;t=await make();await api('event_start',{p_token:token,p_trip_token:t.token})}}
+async function reply(r){const n=$('gn').value.trim(),c=$('gv').value.trim();if(!n){toast('Add your name first');$('gn').focus();return}
+  try{const x=await api('event_reply',{p_key:key,p_token:token,p_name:n,p_vehicle:c,p_reply:r});token=x.token;if(!DEMO){store.set('landy-ev-'+key,{token});store.set('landy-name',n)}else dG=token;typed={};toast({going:"You're going",maybe:'Saved as maybe',no:'Thanks for letting them know'}[r])}catch(e){say(e)}load(true)}
+function event(){const e=ev,w=when(e.starts),host=e.is_host,by=r=>e.guests.filter(g=>g.reply===r),going=by('going').length;
+  const keep=document.activeElement?.id,pos=document.activeElement?.selectionStart;
+  const info=el('div',{className:'stack'},el('h1',{textContent:e.title}),
+    e.cancelled?el('p',{className:'warn',textContent:'This meet-up has been cancelled.'}):null,
+    el('div',{className:'when'},tile(e.starts),el('div',{},el('h2',{textContent:w.t}),el('p',{textContent:w.full}))),
+    el('div',{},el('h3',{textContent:e.place}),el('small',{textContent:'Organised by '+(host?'you':e.host)})),
+    e.notes?el('p',{className:'note',textContent:e.notes}):null,
+    el('div',{className:'two'},el('a',{className:'b',textContent:'Directions',href:`https://www.google.com/maps/dir/?api=1&destination=${e.lat},${e.lon}`,target:'_blank',rel:'noopener'}),DEMO||e.cancelled?null:btn('Add to calendar',ics)));
+  const side=el('div',{className:'stack'});
+  if(e.live&&!e.cancelled)side.append(el('div',{className:'live'},el('h2',{textContent:'The meeting map is open'}),
+    el('p',{textContent:host?'You can see everyone on their way and how far each one is from the meeting point. When you’re all there, tap Leave as a convoy and the same map carries on.':e.join_key?'Share where you are so the organiser can see you coming. When everyone’s there, the map becomes the convoy.':'Reply Going to get onto the map.'}),
+    e.join_key?el('a',{className:'b go',href:'./#'+(DEMO?(host?'meet-host':'meet'):'t='+e.join_key),textContent:host?'Open the meeting map':'Share where I am'}):null));
+  if(host&&!e.cancelled)side.append(el('h2',{textContent:'Invite drivers'}),btn('Share the invite',share,'go'),el('small',{textContent:linkFor(),style:'overflow-wrap:anywhere;user-select:all;-webkit-user-select:all'}),
+    el('div',{className:'two'},btn('Change details',()=>form(ev)),sure('cancel','Cancel meet-up',()=>act(()=>api('event_cancel',{p_token:token})))),
+    e.live?null:sure('start','Open the meeting map',()=>act(start)),e.live?null:el('small',{textContent:'Everyone going can then share where they are on the way. Do this an hour or two before you meet.'}));
+  if(!host&&!e.cancelled){const r=e.me?.reply,q=(id,l,o,v)=>el('label',{},l,el('input',{id,value:typed[id]??v??'',oninput:x=>typed[id]=x.target.value,...o}));
+    side.append(el('h2',{textContent:r?'Your reply':'Are you coming?'}),e.me?.recheck?el('p',{className:'warn',textContent:'The time or place changed after you replied. Please reply again.'}):'',
+      q('gn','Your name',{maxLength:20},e.me?.name??(DEMO?'':store.get('landy-name'))),q('gv','Your vehicle (optional)',{maxLength:40,placeholder:'Defender 90'},e.me?.vehicle),
+      el('div',{className:'three'},...[['going','Going'],['maybe','Maybe'],['no',"Can't"]].map(([k,l])=>{const b=btn(l,()=>reply(k));b.setAttribute('aria-pressed',r===k);return b})),el('small',{textContent:'Everyone with the link can see your name, vehicle and reply.'}))}
+  const list=el('div',{style:'margin-top:10px'},el('h2',{style:'margin-bottom:10px',textContent:going?going+(going===1?' driver':' drivers')+' going':'Nobody going yet'}),...[['going','Going'],['maybe','Maybe'],['no',"Can't come"]].flatMap(([k,l])=>by(k).map(g=>el('div',{className:'g'},el('div',{},el('b',{textContent:g.name}),el('small',{textContent:[g.vehicle,l,g.recheck?'replied before the change':''].filter(Boolean).join(' · ')})),host?sure('rm'+g.id,'Remove',()=>act(()=>api('event_remove',{p_token:token,p_guest:g.id}))):null))));
+  side.append(list);
+  show(map(e.lat,e.lon,13.5,false).box,el('div',{className:'body'},host?btn('All my meet-ups',home):'',el('div',{className:'cols'},info,side)));
+  if(keep&&$(keep)){$(keep).focus();try{$(keep).setSelectionRange(pos,pos)}catch{}}}
+
+// ---- start
+let dG=null;
+if(DEMO){$('demo').hidden=false;const as=h=>{$('dH').setAttribute('aria-pressed',h);$('dG').setAttribute('aria-pressed',!h);openEvent(key||'demo',h?'h-'+(key||'demo'):dG)};$('dH').onclick=()=>as(true);$('dG').onclick=()=>as(false);openEvent('demo','h-demo')}
+else{const boot=()=>{const k=(location.hash.match(/e=([\w-]+)/)||[])[1];k?openEvent(k,mine(k)):home()};addEventListener('hashchange',boot);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&key)load()});boot()}
+}
+</script>
+</body>
+</html>

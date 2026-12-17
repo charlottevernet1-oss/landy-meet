@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Join the Landy</title>
+<meta name="claude:search" content="The page a Landy Assist QR code opens. A person enters a name, picks passenger or convoy, and lands on a full-screen live map with everyone's moving markers, pins, notes, photos and stop suggestions. Runs a pretend trip until it is connected to a database. Green and amber, made for phones; a group trip tracker.">
+<meta name="theme-color" content="#C6C6C6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111A15" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="theme.css">
+<style>
+html,body{height:100%}body{overflow:hidden}
+input[type=text]{font-size:17px;min-height:50px}
+</style>
+</head>
+<body>
+<style>
+#join{height:100%;overflow:auto;display:grid;place-items:center;padding:24px 18px}
+#join>div{width:100%;max-width:460px;display:grid;gap:16px}
+#logo{width:min(220px,60vw);height:auto;display:block;margin:0 auto -4px}
+#jt{font-size:32px}#js{color:var(--mute);font-size:18px}
+#jf{display:grid;gap:6px}#jf b{font-weight:500}
+.pick{display:grid;gap:10px}.pick button{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:center;text-align:left;padding:16px 18px;background:linear-gradient(var(--g1),var(--g2));border-radius:24px}
+.pick svg{width:52px}.pick b{font-weight:600;font-size:20px;display:block}.pick small{font-size:14px;font-weight:400}
+#err{color:var(--bad);font-weight:500}
+</style>
+<main id="join"><div>
+  <img id="logo" src="logo.webp" alt="Landy Assist" width="600" height="527">
+  <div><h1 id="jt">Join the trip</h1><p id="js">Opening the trip…</p></div>
+  <form id="jf"><label for="nm"><b>Your name</b></label><input type="text" id="nm" maxlength="20" autocomplete="given-name" placeholder="Shown on the map"></form>
+  <p id="err" role="alert" hidden></p>
+  <div class="pick" id="pick">
+    <button id="asP" disabled><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="17" r="10" fill="var(--glow)"/><path d="M8 50q0-20 20-20t20 20z" fill="var(--glow)"/><path d="M16 32l24 18" stroke="var(--panel)" stroke-width="5"/></svg><span><b>I'm a passenger</b><small>I'm in the Landy. My position isn't shared.</small></span></button>
+    <button id="asC" disabled><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M6 42V28l8-2 6-12h22l8 12v16z" fill="var(--rt)"/><path d="M18 26l4-8h8v8zM34 18h6l5 8H34z" fill="var(--panel)"/><circle cx="17" cy="43" r="6" fill="var(--ink)"/><circle cx="41" cy="43" r="6" fill="var(--ink)"/></svg><span><b>I'm in the convoy</b><small>I'm in another vehicle. Everyone on the trip sees where I am until I leave.</small></span></button>
+  </div>
+  <small id="jd" hidden>This is a demo with a pretend trip. Your real location isn't used.</small>
+</div></main>
+
+<style>
+#app{height:100%;position:relative;overflow:hidden}
+#map{position:absolute;inset:0;overflow:hidden;touch-action:none;background:var(--land);user-select:none;-webkit-user-select:none}
+#tiles img{position:absolute;max-width:none;pointer-events:none}
+#land{position:absolute;transform-origin:0 0;pointer-events:none}
+.mk{position:absolute;min-height:0;padding:0;border:0;background:none;width:44px;height:44px;margin:-22px;display:grid;place-items:center;left:0;top:0}
+.mk i{font:600 16px Rubik,sans-serif;width:34px;height:34px;border-radius:50%;border:3px solid #fff;color:#fff;display:grid;place-items:center;box-shadow:0 2px 5px #0006}
+.mk.car i{border-radius:10px;width:40px;height:40px;background:#16241C}.mk.old{opacity:.5}
+.mk span{position:absolute;top:43px;white-space:nowrap;font-size:13px;font-weight:500;background:var(--panel);border-radius:99px;padding:1px 8px;box-shadow:0 1px 3px #0003}
+.mk.it{margin-top:-40px}.mk.it svg{width:34px;height:42px}
+#top{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:10px;align-items:center;background:var(--panel);border-radius:24px;padding:10px 10px 10px 18px;box-shadow:0 2px 12px #0003;max-width:560px}
+#top div{flex:1}#top h2{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ppl{border-radius:99px;background:var(--glow);color:var(--on);font-weight:600;padding:8px 18px}
+#side{position:absolute;right:10px;top:104px;display:grid;gap:8px}#side button{width:48px;padding:0;font-size:22px;background:var(--panel);border-radius:99px;box-shadow:0 2px 6px #0003}
+#att{position:absolute;right:6px;bottom:88px;font-size:12px;background:var(--panel);color:var(--mute);padding:0 8px;border-radius:99px}
+#bar{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px max(10px,calc(50% - 280px)) 18px;background:var(--panel);border-radius:28px 28px 0 0;box-shadow:0 -2px 12px #0002}
+#bar button{min-height:52px;border-radius:99px}
+#sheet{position:absolute;left:0;right:0;bottom:0;margin:auto;max-width:560px;max-height:62%;overflow:auto;background:var(--panel);border-radius:28px 28px 0 0;padding:22px 18px 24px;display:grid;gap:12px;box-shadow:0 -4px 20px #0004;z-index:3}
+#sheet button{border-radius:99px;font-size:15px;padding:8px 12px}#sheet .row{border-radius:0}
+#sheet img{width:100%;max-height:260px;object-fit:contain;border-radius:18px;background:var(--panel2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:8px 0}.row i{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font:600 15px Rubik,sans-serif}.row small{font-size:13px}.row span{flex:1}
+#cross{position:absolute;left:50%;top:50%;width:40px;height:50px;margin:-50px -20px;pointer-events:none;z-index:2}
+.mk.rdv{margin-top:-46px}.mk.rdv svg{width:40px;height:50px}
+#goC{position:absolute;left:0;right:0;bottom:96px;margin:auto;width:fit-content;padding:8px 26px;box-shadow:0 2px 10px #0005}
+.who{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}.who .row{border:0}.who>button:last-child{min-height:40px;font-size:14px;flex:none}
+#toast{position:absolute;left:12px;right:12px;top:104px;width:fit-content;max-width:calc(100% - 90px);background:var(--ink);color:var(--bg);border-radius:99px;padding:9px 18px;font-weight:500}
+</style>
+<main id="app" hidden>
+  <div id="map" aria-label="Live trip map"><div id="tiles"></div>
+    <svg id="land" viewBox="0 0 600 360" hidden aria-hidden="true"><rect x="-3000" y="-3000" width="6600" height="6360" fill="var(--land)"/><g fill="var(--wood)"><path d="M60 210C90 160 160 160 180 195S130 260 100 262S40 250 60 210Z"/><path d="M350 280C400 235 500 250 540 290S500 350 430 345S310 325 350 280Z"/><path d="M190 30C250-5 330 15 345 55S280 110 230 95S150 60 190 30Z"/><path d="M40-150C80-210 230-200 300-150S200-90 130-100S10-110 40-150ZM120 470q120-70 260-10t60 80-260 10-60-80Z"/></g><path d="M-3000 160C-1200 90 120 150 230 140S300 190 400 205S560 225 3600 200" fill="none" stroke="var(--water)" stroke-width="11"/><ellipse cx="105" cy="62" rx="52" ry="24" fill="var(--water)"/><g fill="none" stroke="var(--contour)"><g transform="rotate(-16 250 290)"><ellipse cx="250" cy="300" rx="30" ry="14"/><ellipse cx="250" cy="300" rx="60" ry="30"/><ellipse cx="250" cy="300" rx="92" ry="48"/></g><g transform="rotate(14 470 80)"><ellipse cx="470" cy="80" rx="26" ry="14"/><ellipse cx="470" cy="80" rx="54" ry="30"/><ellipse cx="470" cy="80" rx="84" ry="48"/></g></g><path id="route" d="M30 320C110 330 120 240 190 235S260 290 320 240S330 130 410 125S480 190 520 130S540 50 575 35" fill="none" stroke="var(--road)" stroke-width="3" stroke-dasharray="7 4"/></svg>
+    <div id="marks"></div></div>
+  <svg id="cross" viewBox="0 0 40 50" hidden aria-hidden="true"><path d="M20 49L7 29A15 15 0 1 1 33 29Z" fill="var(--glow)" stroke="#fff" stroke-width="2.5"/><circle cx="20" cy="19" r="5" fill="#fff"/></svg>
+  <div id="top"><div><h2 id="tn"></h2><small id="st" role="status"></small></div><button id="ppl">People</button></div><button id="goC" class="go" hidden>Everyone’s here: leave as a convoy</button>
+  <div id="side"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="fit" style="font-size:15px">All</button></div>
+  <div id="att"></div>
+  <div id="toast" role="status" hidden></div>
+  <div id="bar"><button data-a="pin">Pin</button><button data-a="photo">Photo</button><button data-a="note">Note</button><button data-a="stop">Stop</button></div>
+  <section id="sheet" hidden></section>
+</main>
+
+<script src="contours.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),DEMO=!CONFIG.supabaseUrl,COL=['#16241C','#B5482F','#2F6BDB','#7A4FB5','#4E7320','#A3337A','#1E7F86','#8A5A12'];
+const el=(t,p={},...k)=>{const e=document.createElement(t);Object.assign(e,p);e.append(...k);return e};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const KEY=DEMO?'demo':(location.hash.match(/t=([\w-]+)/)||[])[1],SK='landy-'+KEY;
+const uuid=()=>{const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return[h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20)].join('-')};
+const WORDS={trip_not_found:"This code doesn't match a trip. Ask the driver to show it again.",trip_ended:'This trip has ended.',removed:'The driver has removed you from this trip.',not_joined:'Please join again.',trip_full:'This trip is full.',driver_only:'Only the driver can do that.'};
+// In the sample, '#meet' shows a meet-up's meeting stage as a guest, '#meet-host' as the host.
+const SCN=DEMO&&/meet/.test(location.hash)?(/host/.test(location.hash)?'host':'guest'):null,HERE=.15;
+let token=null,state=null,phase=null,myPos=null,sentPos=null,hide=false,outbox=[],timer=0,draft=null,follow=true,watch=null,online=true,geoErr='',flushing=false,wake=null,open=null;
+
+// ---- talking to the server (or the pretend one)
+async function live(fn,a){const r=await fetch(CONFIG.supabaseUrl+'/rest/v1/rpc/landy_'+fn,{method:'POST',headers:{apikey:CONFIG.publicKey,'Content-Type':'application/json'},body:JSON.stringify(a)}),t=await r.text(),d=t?JSON.parse(t):null;if(!r.ok){const e=new Error(d?.message||'server_error');e.reply=r.status<500;throw e}return d}
+const B={x0:(-4.06+180)/360,w:.12/360,y0:0};B.y0=my(53.07);
+function my(lat){const s=Math.sin(lat*Math.PI/180);return .5-Math.log((1+s)/(1-s))/(4*Math.PI)}
+const un=(x,y)=>({lat:Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI,lon:x*360-180});
+const demo=(()=>{let R,L,t0,role,nm,items,next=null,ph=SCN?'meet':'convoy',gone=new Set();const at=d=>{const p=R.getPointAtLength(Math.max(0,Math.min(L,d)));return un(B.x0+p.x/600*B.w,B.y0+p.y/600*B.w)},lead=()=>{const d=230+(Date.now()-t0)/1000*4,m=2*(L-200);const q=(d-200)%m;return 200+(q<L-200?q:m-q)};
+  return async(fn,a)=>{if(fn==='peek')return{name:SCN?'Green lanes and a bacon roll':'Saturday green lanes'};
+    if(fn==='join'){R=$('route');L=R.getTotalLength();t0=Date.now();role=a.p_role;nm=a.p_name;items=[{id:'d1',kind:'note',text:'Low branches here',...at(150),by:'Sam'},{id:'d2',kind:'pin',text:'Gate, please close it',...at(330),by:SCN?'Meg':'Bramble'}];
+      if(SCN)items.push({id:'d4',kind:'stop',text:'Fuel at the garage',...at(700),by:'Tom',status:'asked'});else{items.push({id:'d3',kind:'stop',text:'Old Mill café',...at(560),by:'Sam',status:'yes'});next='d3'}return{token:'demo'}}
+    if(fn==='go'){ph='convoy';t0=Date.now()-(560-230)/4*1000;return}
+    if(fn==='answer'){const i=items.find(i=>i.id===a.p_id);i.status=a.p_yes?'yes':'no';next=a.p_yes?i.id:next===i.id?null:next;return}
+    if(fn==='remove'){gone.add(a.p_member);return}
+    if(fn==='add'){if(!items.some(i=>i.id===a.p_id)){const i={id:a.p_id,kind:a.p_kind,text:a.p_text,lat:a.p_lat,lon:a.p_lon,by:nm,data:a.p_photo,status:a.p_kind==='stop'?'asked':null};items.push(i);if(i.status)setTimeout(()=>{i.status='yes';next=i.id},5000)}return}
+    if(fn==='photo')return items.find(i=>i.id===a.p_id)?.data;if(fn==='leave')return;
+    const host=role==='driver',s=(Date.now()-t0)/1000,goal=560,near=(d0,v)=>Math.min(goal-4,d0+s*v),meet=ph==='meet',d=lead(),mine=host||role!=='convoy'||hide?{lat:null,lon:null,age:null}:{...at(meet?near(40,3):d-126),age:0};
+    const crew=SCN?[['m1','Meg',1,near(90,4)],['m2','Tom',2,near(380,2)],['m5','Bramble',5,250,420]]:[['m1','Bramble',1],['m4','Olive',4]];
+    const m=[{id:'m0',name:host?nm:'Landy',role:'driver',n:0,...at(meet?goal-8:d),age:1},...crew.map(([id,name,n,p,age],k)=>({id,name,role:'convoy',n,...at(meet?p:d-42*(k+1)),age:meet&&age||1})),{id:'m3',name:'Sam',role:'passenger',n:3,lat:null,lon:null,age:null},...(host?[]:[{id:'me',name:nm,role,n:6,...mine}])].filter(x=>!gone.has(x.id));
+    const M=at(goal);return{trip:{name:SCN?'Green lanes and a bacon roll':'Saturday green lanes',next_stop:next,phase:ph,meet:meet?{place:'Old Mill café car park',lat:M.lat,lon:M.lon,starts:new Date(Date.now()+12*60000).toISOString()}:null},me:{id:host?'m0':'me',role},members:m,items:items.map(({data,...i})=>({...i}))}}})();
+const api=DEMO?demo:live;
+
+// ---- joining
+const fail=e=>{$('err').textContent=WORDS[e.message]||"Can't reach the trip. Check your signal and try again.";$('err').hidden=false};
+const ready=b=>{$('asP').disabled=$('asC').disabled=!b};
+async function boot(){$('jd').hidden=!DEMO;
+  if(!KEY){$('js').textContent="Scan the QR code on the Landy's screen to join.";return}
+  if(SCN==='host'){token=(await api('join',{p_key:KEY,p_name:'Landy',p_role:'driver'})).token;enter('driver');return}
+  const own=DEMO?null:store.get('landyTrip');if(own?.join_key===KEY&&own.token){const s=store.get(SK);token=own.token;outbox=s?.outbox||[];hide=!!s?.hide;save('driver');enter('driver');return}
+  const s=DEMO?null:store.get(SK);if(s){token=s.token;outbox=s.outbox||[];hide=!!s.hide;enter(s.role);return}
+  try{const t=await api('peek',{p_key:KEY});$('jt').textContent=t.name;$('js').textContent='How are you travelling?';if(!$('nm').value)$('nm').value=(!DEMO&&store.get('landy-name'))||'';$('err').hidden=true;ready(true)}
+  catch(e){$('js').textContent='';fail(e);if(!e.reply)setTimeout(boot,4000)}}
+async function join(role){const n=$('nm').value.trim();if(!n){$('err').textContent='Add your name first.';$('err').hidden=false;$('nm').focus();return}
+  $('err').hidden=true;ready(false);
+  try{token=(await api('join',{p_key:KEY,p_name:n,p_role:role})).token;hide=false;outbox=[];save(role);if(!DEMO)store.set('landy-name',n);enter(role)}catch(e){fail(e)}ready(true)}
+const save=role=>{if(!DEMO)store.set(SK,{token,role:role||state?.me.role,outbox,hide})};
+function enter(role){$('join').hidden=true;$('app').hidden=false;$('att').textContent=DEMO?'Pretend map':CONFIG.osKey?'Contains OS data © Crown copyright and database rights '+new Date().getFullYear():'Add an OS Maps key to show the map';follow=true;phase=null;if(role!=='passenger'&&!hide)locate();clearTimeout(timer);sync(token)}
+function exit(msg){if(!DEMO&&state?.me.role==='driver')store.set('landyTrip',null);if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;myPos=sentPos=null;wake?.release?.().catch(()=>{});wake=null;clearTimeout(timer);store.set(SK,null);token=state=null;outbox=[];close();$('app').hidden=true;$('join').hidden=false;boot().then(()=>{if(msg){$('err').textContent=msg;$('err').hidden=false}})}
+function locate(){if(DEMO)return;if(!navigator.geolocation){geoErr="This browser can't share your position";return}
+  if(watch==null)watch=navigator.geolocation.watchPosition(p=>{geoErr='';myPos={p_lat:p.coords.latitude,p_lon:p.coords.longitude,p_heading:p.coords.heading}},e=>{geoErr=e.code===1?'Location is blocked, so others can\'t see you':'Looking for your position'},{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
+  awake()}
+const awake=()=>navigator.wakeLock?.request('screen').then(w=>wake=w).catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&watch!=null)awake()});
+
+// ---- keeping in step
+async function sync(tk){clearTimeout(timer);const p=hide?null:myPos;
+  try{const s=await api('sync',{p_token:tk,...(p&&p!==sentPos?p:{}),p_hide:hide});if(tk!==token)return;sentPos=p;state=s;online=true;
+    const ph=s.trip.phase||'convoy';if(phase==='meet'&&ph==='convoy')toast(s.me.role==='driver'?'The convoy is on its way':'Everyone’s met up. You’re now in the convoy');phase=ph;flush();if(follow&&!draft)fit();draw()}
+  catch(e){if(tk!==token)return;if(['trip_ended','removed','not_joined'].includes(e.message)){exit(WORDS[e.message]);return}online=false;draw()}
+  timer=setTimeout(()=>sync(tk),DEMO?250:3000)}
+async function flush(){if(flushing)return;flushing=true;const tk=token;
+  while(outbox.length&&tk===token){const o=outbox[0];try{await api('add',{p_token:tk,...o});if(o.p_kind==='stop'&&state?.me.role==='driver')await api('answer',{p_token:tk,p_id:o.p_id,p_yes:true})}catch(e){if(!e.reply)break;toast("Couldn't save that "+o.p_kind)}if(tk!==token)break;outbox.shift();save()}
+  flushing=false}
+let tt=0;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3500)}
+
+// ---- map
+const C={x:B.x0+B.w/2,y:B.y0+B.w*.3,z:13},size=()=>256*2**C.z,box=()=>[$('map').clientWidth,$('map').clientHeight];
+const px=(x,y)=>{const[w,h]=box(),s=size();return[(x-C.x)*s+w/2,(y-C.y)*s+h/2]},ll=o=>[(o.lon+180)/360,my(o.lat)];
+const place=(e,x,y)=>e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+function view(){const[w,h]=box(),s=size();if(!w)return;
+  if(DEMO){const l=$('land'),[x,y]=px(B.x0,B.y0);l.removeAttribute('hidden');l.style.cssText=`left:${x}px;top:${y}px;width:${B.w*s}px;height:${B.w*s*.6}px;overflow:visible`}
+  else tiles(w,h,s);
+  for(const m of $('marks').children)place(m,...px(m.X,m.Y))}
+const pool=new Map();
+function tiles(w,h,s){if(!CONFIG.osKey)return;const z=Math.max(7,Math.min(CONFIG.osMaxZoom,Math.round(C.z))),n=2**z,t=s/n,x0=Math.floor((C.x*s-w/2)/t),x1=Math.floor((C.x*s+w/2)/t),y0=Math.max(0,Math.floor((C.y*s-h/2)/t)),y1=Math.min(n-1,Math.floor((C.y*s+h/2)/t)),use=new Set();
+  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const k=z+'/'+x+'/'+y;use.add(k);let i=pool.get(k);if(!i){i=el('img',{alt:'',draggable:false,src:`https://api.os.uk/maps/raster/v1/zxy/Outdoor_3857/${z}/${(x%n+n)%n}/${y}.png?key=${encodeURIComponent(CONFIG.osKey)}`});const bad=i;i.onerror=()=>{bad.hidden=true;setTimeout(()=>{if(pool.get(k)===bad){pool.delete(k);bad.remove()}},10000)};pool.set(k,i);$('tiles').append(i)}
+    const[a,b]=px(x/n,y/n);i.style.cssText=`left:${a}px;top:${b}px;width:${t+.5}px;height:${t+.5}px`}
+  for(const[k,i]of pool)if(!use.has(k)){i.remove();pool.delete(k)}}
+function zoom(d,cx,cy){const[w,h]=box();cx??=w/2;cy??=h/2;const s=size(),ax=C.x+(cx-w/2)/s,ay=C.y+(cy-h/2)/s;C.z=Math.max(7,Math.min(18,C.z+d));const t=size();C.x=ax-(cx-w/2)/t;C.y=ay-(cy-h/2)/t;view()}
+function fit(){if(!state)return;const q=state.members.filter(m=>m.lat!=null).map(ll),n=state.items.find(i=>i.id===state.trip.next_stop);if(n)q.push(ll(n));if(state.trip.meet)q.push(ll(state.trip.meet));if(!q.length)q.push(...state.items.map(ll));if(!q.length)return;
+  const X=q.map(p=>p[0]),Y=q.map(p=>p[1]),a=Math.min(...X),b=Math.max(...X),c=Math.min(...Y),d=Math.max(...Y),[w,h]=box();
+  C.z=Math.max(7,Math.min(15,Math.log2(Math.min((w-110)/Math.max(b-a,1e-7),(h-300)/Math.max(d-c,1e-7))/256)));C.x=(a+b)/2;C.y=(c+d)/2;view()}
+const go=o=>{const[x,y]=ll(o);C.x=x;C.y=y;C.z=Math.max(C.z,14);follow=false;view()};
+const P=new Map();let moved=0;
+$('map').addEventListener('pointerdown',e=>{P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1)moved=0});
+addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(moved<6)return;follow=false;
+  if(P.size===1){C.x-=(n[0]-o[0])/size();C.y-=(n[1]-o[1])/size();P.set(e.pointerId,n);view()}
+  else{const q=[...P].find(([k])=>k!==e.pointerId)[1],a=Math.hypot(o[0]-q[0],o[1]-q[1]),b=Math.hypot(n[0]-q[0],n[1]-q[1]),r=$('map').getBoundingClientRect();P.set(e.pointerId,n);if(a>10&&b>10)zoom(Math.log2(b/a),(n[0]+q[0])/2-r.left,(n[1]+q[1])/2-r.top)}});
+for(const n of ['pointerup','pointercancel'])addEventListener(n,e=>P.delete(e.pointerId));
+$('map').addEventListener('wheel',e=>{e.preventDefault();follow=false;const r=$('map').getBoundingClientRect();zoom(-e.deltaY/300,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+$('zi').onclick=()=>{follow=false;zoom(1)};$('zo').onclick=()=>{follow=false;zoom(-1)};$('fit').onclick=()=>{follow=true;fit()};
+new ResizeObserver(()=>view()).observe($('map'));
+
+// ---- drawing
+const ICON={pin:'M-5 0h10M0-5v10',note:'M-5-3h10M-5 1h10M-5 5h6',photo:'M-6-3h3l2-2h3l2 2h3v8h-13zM0-1.500a2.500 2.500 0 1 0 .1 0',stop:'M-3 6v-12h4a3.500 3.500 0 0 1 0 7h-4'};
+const KIND={pin:'Pin',note:'Note',photo:'Photo',stop:'Stop'},ST={asked:'Waiting for the driver',yes:'Driver said go',no:'Driver said no',wait:'Waiting for signal'};
+const all=()=>[...(state?.items||[]),...outbox.filter(o=>!state?.items.some(i=>i.id===o.p_id)).map(o=>({id:o.p_id,kind:o.p_kind,text:o.p_text,lat:o.p_lat,lon:o.p_lon,by:'You',status:'wait',data:o.p_photo}))];
+const dist=(a,b)=>{const r=Math.PI/180,k=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lon-a.lon)*r/2)**2;return 12742*Math.asin(Math.sqrt(k))};
+const km=d=>d<.95?Math.round(d*20)*50+' m':d.toFixed(1)+' km',ago=s=>s<60?Math.round(s)+' s':s<3600?Math.round(s/60)+' min':Math.round(s/3600)+' h';
+const hhmm=s=>new Date(s).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+// Meeting stage: how far each person is from the meeting point. Positions older than two minutes don't count as here.
+const toMeet=p=>state?.trip.meet&&p.lat!=null?dist(p,state.trip.meet):null,here=p=>{const d=toMeet(p);return d!=null&&d<=HERE&&p.age<=120};
+const coming=()=>state.members.filter(p=>p.role!=='passenger');
+const marks=new Map();
+function mark(k,o,cls,make,label){let m=marks.get(k);if(!m){m=el('button');m.append(make());marks.set(k,m);$('marks').append(m)}m.className='mk '+cls;m.setAttribute('aria-label',label);[m.X,m.Y]=ll(o);return m}
+function draw(){if(!state)return $('st').textContent='Connecting…';const seen=new Set();
+  for(const i of all()){const k='i'+i.id;seen.add(k);const next=i.id===state.trip.next_stop,m=mark(k,i,'it'+(i.status==='no'||i.status==='wait'?' old':''),()=>{const d=el('div');d.innerHTML=`<svg viewBox="-17 -21 34 42"><path d="M0 20L-11 3A14 14 0 1 1 11 3Z" stroke="#fff" stroke-width="2"/><path transform="translate(0 -6)" d="${ICON[i.kind]||ICON.pin}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`;return d},KIND[i.kind]+': '+(i.text||'no label'));
+    m.querySelector('path').setAttribute('fill',next?'#B3261E':i.kind==='stop'?'#2F6B52':'#9A5206');m.onclick=()=>moved<6&&item(i.id)}
+  const M=state.trip.meet;if(M){seen.add('rdv');const m=mark('rdv',M,'rdv',()=>{const d=el('div');d.innerHTML='<svg viewBox="0 0 40 50"><path d="M20 49L7 29A15 15 0 1 1 33 29Z" fill="#B3261E" stroke="#fff" stroke-width="2.5"/><path d="M15 27V10M15 11h11l-3 4 3 4H15" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>';return d},'Meeting point: '+(M.place||''));m.onclick=()=>moved<6&&people()}
+  for(const p of state.members){if(p.lat==null)continue;const k='m'+p.id;seen.add(k);const car=p.role==='driver',m=mark(k,p,(car?'car':'')+(p.age>30?' old':''),()=>{const i=el('i');i.style.background=COL[p.n%8];if(car)i.innerHTML='<svg viewBox="0 0 28 28" width="28"><path d="M6 12l2-7h12l2 7v10H6z" fill="#EFEFE6"/><path d="M9 7h10l1 4H8z" fill="#16241C"/><circle cx="9" cy="16" r="2" fill="#EDAE45"/><circle cx="19" cy="16" r="2" fill="#EDAE45"/><path d="M6 22h4v3H6zM18 22h4v3h-4z" fill="#8C958C"/></svg>';else i.textContent=p.name[0].toUpperCase();return i},p.name);
+    let s=m.querySelector('span');if(!s)m.append(s=el('span'));s.textContent=(p.id===state.me.id?'You':p.name)+(p.age>30?', '+ago(p.age)+' ago':'');m.onclick=()=>moved<6&&people()}
+  for(const[k,m]of marks)if(!seen.has(k)){m.remove();marks.delete(k)}
+  const L=state.members.find(m=>m.role==='driver'),n=state.items.find(i=>i.id===state.trip.next_stop),drv=state.me.role==='driver',ask=drv&&state.items.find(i=>i.status==='asked');$('tn').textContent=state.trip.name;$('goC').hidden=!(drv&&M);
+  const C2=M&&coming(),meetTxt=M&&'Meeting at '+(M.place||'the meeting point')+(M.starts?', '+hhmm(M.starts):'')+'. '+(()=>{const me=state.members.find(p=>p.id===state.me.id),d=me&&toMeet(me);return drv||d==null?C2.filter(here).length+' of '+C2.length+' here':here(me)?'You’re here':'You’re '+km(d)+' away'})();
+  $('st').textContent=!online?'No signal. Showing last positions'+(outbox.length?'. '+outbox.length+' to send':''):state.me.role!=='passenger'&&geoErr&&!hide?geoErr:ask?ask.by+' suggests a stop. Tap it to answer':M?meetTxt:n?'Next stop: '+(n.text||'Stop')+(L?.lat!=null?', '+km(dist(L,n))+' direct':''):'No stop set';
+  view();if(open)open()}
+
+// ---- sheets
+function sheet(...k){$('sheet').replaceChildren(...k);$('sheet').hidden=false}
+function close(){open=null;draft=null;$('sheet').hidden=$('cross').toggleAttribute('hidden',true)}
+const btn=(t,f,c='')=>el('button',{textContent:t,onclick:f,className:c,type:'button'});
+let sig='';
+function people(){draft=null;$('cross').setAttribute('hidden','');sig='';open=()=>{const L=state.members.find(m=>m.role==='driver'),M=state.trip.meet,drv=state.me.role==='driver',
+    say=p=>p.role==='passenger'?(M?'Passenger':'Passenger in the Landy'):p.lat==null?'Position not shared':M?(here(p)?'At the meeting point':km(toMeet(p))+' from the meeting point')+(p.age>30?', seen '+ago(p.age)+' ago':''):(p.role==='driver'?'Driver':L?.lat!=null?km(dist(L,p))+' from the Landy':'Convoy')+(p.age>30?', seen '+ago(p.age)+' ago':''),
+    order=M?state.members.slice().sort((a,b)=>(toMeet(a)??1e9)-(toMeet(b)??1e9)):state.members,R=order.map(p=>[p,say(p),p.id===state.me.id]),s=JSON.stringify([R.map(r=>[r[0].id,r[1]]),hide]);if(s===sig)return;const keep=$('sheet').contains(document.activeElement)?[...$('sheet').querySelectorAll('button')].indexOf(document.activeElement):-1;sig=s;
+    const rows=R.map(([p,t,me])=>{const i=el('i',{textContent:p.name[0].toUpperCase()});i.style.background=COL[p.n%8];const r=el('button',{className:'row',onclick:()=>{if(p.lat!=null){close();go(p)}}},i,el('span',{},p.name+(me?' (you)':''),el('small',{textContent:t})));
+      return drv&&!me?el('div',{className:'who'},r,sure('rm'+p.id,'Remove',async()=>{try{await api('remove',{p_token:token,p_member:p.id});toast(p.name+' removed')}catch(e){toast(WORDS[e.message]||'No signal. Try again')}sync(token)})):r});
+    const two=el('div',{className:'two'});if(state.me.role!=='passenger')two.append(btn(hide?'Share my position':'Pause my position',()=>{hide=!hide;sentPos=null;save();if(!hide)locate();sync(token)}));
+    if(drv)two.append(btn('Invite people',invite));
+    two.append(drv?sure('end','End the trip',leave):btn('Leave trip',leave));
+    sheet(el('h2',{textContent:M?'Coming to '+(M.place||'the meeting point'):'On this trip'}),el('div',{},...rows),two,btn('Back to map',close,'go'));if(keep>=0)$('sheet').querySelectorAll('button')[keep]?.focus()};open()}
+// Tap once, then again within four seconds, for anything that can't be undone.
+let armed='';const sure=(id,label,f)=>{const b=btn(armed===id?'Tap again to confirm':label,()=>{if(armed===id){armed='';f();return}armed=id;b.textContent='Tap again to confirm';setTimeout(()=>{if(armed===id){armed='';if(b.isConnected)b.textContent=label}},4000)});return b};
+async function leave(){const tk=token,drv=state?.me.role==='driver';try{await api('leave',{p_token:tk})}catch(e){if(!e.reply){toast('No signal. Try again');return}}exit(drv?'You ended the trip.':'You left the trip.')}
+async function invite(){const u=DEMO?'https://your-site/#t=demo':location.href.split('#')[0]+'#t='+KEY,t='Join '+(state?.trip.name||'the trip')+' on the live map';if(DEMO){toast('Once hosted, this shares the join link');return}
+  if(navigator.share){try{await navigator.share({title:t,url:u});return}catch(e){if(e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(u);toast('Join link copied')}catch{toast('Couldn’t copy the link')}}
+async function item(id){const i=all().find(x=>x.id===id);if(!i)return;draft=null;$('cross').setAttribute('hidden','');open=null;const kids=[el('h2',{textContent:i.text||KIND[i.kind]}),el('p',{textContent:KIND[i.kind]+' from '+i.by+(i.status?'. '+ST[i.status]:'')})];let im;if(i.kind==='photo'){im=el('img',{alt:i.text||'Photo from '+i.by});im.hidden=true;kids.splice(1,0,im)}
+  if(i.kind==='stop'&&i.status==='asked'&&state.me.role==='driver'){const answer=async y=>{try{await api('answer',{p_token:token,p_id:id,p_yes:y});toast(y?'Next stop set':'Stop turned down')}catch(e){toast(WORDS[e.message]||'No signal. Try again')}close();sync(token)};kids.push(el('div',{className:'two'},btn('No',()=>answer(false)),btn('Go',()=>answer(true),'go')))}
+  sheet(...kids,btn('Back to map',close,'go'));if(im)try{const d=i.data||await api('photo',{p_token:token,p_id:id});if(/^data:image\/jpeg;base64,/.test(d)){im.src=d;im.hidden=false}}catch{toast("Couldn't load the photo")}}
+const shrink=async f=>{const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;await i.decode();for(const[m,q]of[[1200,.75],[900,.65],[640,.6]]){const s=Math.min(1,m/Math.max(i.width,i.height)),c=el('canvas',{width:Math.max(1,Math.round(i.width*s)),height:Math.max(1,Math.round(i.height*s))});c.getContext('2d').drawImage(i,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',q);if(d.length<590000)return d}throw 0}finally{URL.revokeObjectURL(u)}};
+function compose(kind,photo){const a=state?.members.find(m=>m.id===state.me.id&&m.lat!=null)||state?.members.find(m=>m.role==='driver'&&m.lat!=null);if(a)go(a);follow=false;open=null;draft=kind;$('cross').removeAttribute('hidden');
+  const inp=el('input',{type:'text',id:'txt',maxLength:120,placeholder:{pin:'Label (optional)',photo:'Caption (optional)',note:'What should people know?',stop:'Name of the stop'}[kind]});inp.setAttribute('aria-label',inp.placeholder);
+  const f=el('form',{style:'display:grid;gap:12px',onsubmit:e=>{e.preventDefault();const t=inp.value.trim();if(!t&&(kind==='note'||kind==='stop')){inp.focus();toast('Add a few words first');return}const p=un(C.x,C.y);outbox.push({p_id:uuid(),p_kind:kind,p_text:t,p_lat:p.lat,p_lon:p.lon,p_photo:photo||null});save();close();draw();toast(kind==='stop'?'Suggested to the driver':'Added to the map');flush()}},inp,el('div',{className:'two'},btn('Cancel',close),el('button',{className:'go',textContent:kind==='stop'?'Ask the driver':'Add to map'})));
+  const head=[el('h2',{textContent:{pin:'Drop a pin',photo:'Place the photo',note:'Leave a note',stop:'Suggest a stop'}[kind]}),el('p',{textContent:'Drag the map to put the marker in the right place.'})];sheet(...head,f)}
+const file=el('input',{type:'file',accept:'image/*',hidden:true,id:'file'});document.body.append(file);file.setAttribute('aria-label','Choose a photo');
+file.onchange=async()=>{const f=file.files[0];file.value='';if(!f||!token)return;try{const d=await shrink(f);if(token)compose('photo',d)}catch{toast("Couldn't open that photo")}};
+$('bar').onclick=e=>{const k=e.target.dataset.a;if(!k||!state)return;k==='photo'?file.click():compose(k)};
+$('ppl').onclick=()=>state&&people();
+$('goC').onclick=async()=>{try{await api('go',{p_token:token})}catch(e){toast(WORDS[e.message]||'No signal. Try again');return}sync(token)};
+$('jf').onsubmit=e=>{e.preventDefault();$('asP').focus()};$('asP').onclick=()=>join('passenger');$('asC').onclick=()=>join('convoy');
+boot();
+}
+</script>
+</body>
+</html>
