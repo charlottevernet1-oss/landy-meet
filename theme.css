@@ -1,11 +1,11 @@
-/* The Landy Assist app's look, shared by every page: Rubik, the logo's grey (Forest green when the
+/* The Landy Assist app's look, shared by every page: Rubik, the logo's grey #C6C6C6 (always light, even when the
    phone is dark), panels a shade lighter than the page with no outline, and ink pill buttons.
    Colours are the app's defaults (Theme.kt: the Grey and Forest backgrounds, the Ink highlight). */
 @font-face{font-family:Rubik;src:url(fonts/rubik_regular.ttf) format('truetype');font-weight:400;font-display:swap}
 @font-face{font-family:Rubik;src:url(fonts/rubik_medium.ttf) format('truetype');font-weight:500;font-display:swap}
 @font-face{font-family:Rubik;src:url(fonts/rubik_semibold.ttf) format('truetype');font-weight:600 700;font-display:swap}
 
-:root{color-scheme:light dark;
+:root{color-scheme:light;
   --bg:light-dark(#C6C6C6,#111A15);--panel:light-dark(#D1D1D1,#1B2820);--panel2:light-dark(#DBDBDB,#26362C);
   --ink:light-dark(#1E1E1E,#FFFFFF);--mute:light-dark(#4A4A4A,#93A196);--line:light-dark(#AAAAAA,#34463A);
   --glow:light-dark(#1E1E1E,#EDEDED);--on:light-dark(#FFFFFF,#151716);
