@@ -42,7 +42,7 @@ input[type=text]{font-size:17px;min-height:50px}
 #land{position:absolute;transform-origin:0 0;pointer-events:none}
 .mk{position:absolute;min-height:0;padding:0;border:0;background:none;width:44px;height:44px;margin:-22px;display:grid;place-items:center;left:0;top:0}
 .mk i{font:600 16px Rubik,sans-serif;width:34px;height:34px;border-radius:50%;border:3px solid #fff;color:#fff;display:grid;place-items:center;box-shadow:0 2px 5px #0006}
-.mk.car i{border-radius:10px;width:40px;height:40px;background:#16241C}.mk.old{opacity:.5}
+.mk.old{opacity:.5}.mk.ldy{width:52px;height:40px;margin:-24px -26px}.mk.ldy svg{width:52px;height:36px;overflow:visible;filter:drop-shadow(0 2px 2px #0005)}.mk.ldy.west svg{transform:scaleX(-1)}.mk.ldy span{top:38px}
 .mk span{position:absolute;top:43px;white-space:nowrap;font-size:13px;font-weight:500;background:var(--panel);border-radius:99px;padding:1px 8px;box-shadow:0 1px 3px #0003}
 .mk.it{margin-top:-40px}.mk.it svg{width:34px;height:42px}
 #top{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:10px;align-items:center;background:var(--panel);border-radius:24px;padding:10px 10px 10px 18px;box-shadow:0 2px 12px #0003;max-width:560px}
@@ -181,12 +181,14 @@ const hhmm=s=>new Date(s).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-d
 const toMeet=p=>state?.trip.meet&&p.lat!=null?dist(p,state.trip.meet):null,here=p=>{const d=toMeet(p);return d!=null&&d<=HERE&&p.age<=120};
 const coming=()=>state.members.filter(p=>p.role!=='passenger');
 const marks=new Map();
+/* A little side-on Defender in the person's colour, facing right (flipped by CSS when heading west). */
+const landy=c=>{const d=el('div');d.innerHTML=`<svg viewBox="-22 -19 44 30" aria-hidden="true"><g stroke="#fff" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke"><circle cx="-18.5" cy="-5" r="4" fill="#1E1E1E"/><path d="M-17 4V-12Q-17-14-15-14H5L7-6H16Q18-6 18-4V4Z" fill="${c}"/><circle cx="-9.5" cy="5" r="5.5" fill="#1E1E1E"/><circle cx="10" cy="5" r="5.5" fill="#1E1E1E"/></g><g fill="#fff" fill-opacity=".8"><rect x="-14" y="-12" width="8" height="5" rx="1"/><rect x="-4" y="-12" width="8.5" height="5" rx="1"/></g><circle cx="-9.5" cy="5" r="2" fill="#BDBDBD"/><circle cx="10" cy="5" r="2" fill="#BDBDBD"/></svg>`;return d};
 function mark(k,o,cls,make,label){let m=marks.get(k);if(!m){m=el('button');m.append(make());marks.set(k,m);$('marks').append(m)}m.className='mk '+cls;m.setAttribute('aria-label',label);[m.X,m.Y]=ll(o);return m}
 function draw(){if(!state)return $('st').textContent='Connecting…';const seen=new Set();
   for(const i of all()){const k='i'+i.id;seen.add(k);const next=i.id===state.trip.next_stop,m=mark(k,i,'it'+(i.status==='no'||i.status==='wait'?' old':''),()=>{const d=el('div');d.innerHTML=`<svg viewBox="-17 -21 34 42"><path d="M0 20L-11 3A14 14 0 1 1 11 3Z" stroke="#fff" stroke-width="2"/><path transform="translate(0 -6)" d="${ICON[i.kind]||ICON.pin}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`;return d},KIND[i.kind]+': '+(i.text||'no label'));
     m.querySelector('path').setAttribute('fill',next?'#B3261E':i.kind==='stop'?'#2F6B52':'#9A5206');m.onclick=()=>moved<6&&item(i.id)}
   const M=state.trip.meet;if(M){seen.add('rdv');const m=mark('rdv',M,'rdv',()=>{const d=el('div');d.innerHTML='<svg viewBox="0 0 40 50"><path d="M20 49L7 29A15 15 0 1 1 33 29Z" fill="#B3261E" stroke="#fff" stroke-width="2.5"/><path d="M15 27V10M15 11h11l-3 4 3 4H15" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>';return d},'Meeting point: '+(M.place||''));m.onclick=()=>moved<6&&people()}
-  for(const p of state.members){if(p.lat==null)continue;const k='m'+p.id;seen.add(k);const car=p.role==='driver',m=mark(k,p,(car?'car':'')+(p.age>30?' old':''),()=>{const i=el('i');i.style.background=COL[p.n%8];if(car)i.innerHTML='<svg viewBox="0 0 28 28" width="28"><path d="M6 12l2-7h12l2 7v10H6z" fill="#EFEFE6"/><path d="M9 7h10l1 4H8z" fill="#16241C"/><circle cx="9" cy="16" r="2" fill="#EDAE45"/><circle cx="19" cy="16" r="2" fill="#EDAE45"/><path d="M6 22h4v3H6zM18 22h4v3h-4z" fill="#8C958C"/></svg>';else i.textContent=p.name[0].toUpperCase();return i},p.name);
+  for(const p of state.members){if(p.lat==null)continue;const k='m'+p.id;seen.add(k);const h=p.heading==null?null:((p.heading%360)+360)%360,m=mark(k,p,'ldy'+(h!=null&&h>180?' west':'')+(p.age>30?' old':''),()=>landy(COL[p.n%8]),p.name);
     let s=m.querySelector('span');if(!s)m.append(s=el('span'));s.textContent=(p.id===state.me.id?'You':p.name)+(p.age>30?', '+ago(p.age)+' ago':'');m.onclick=()=>moved<6&&people()}
   for(const[k,m]of marks)if(!seen.has(k)){m.remove();marks.delete(k)}
   const L=state.members.find(m=>m.role==='driver'),n=state.items.find(i=>i.id===state.trip.next_stop),drv=state.me.role==='driver',ask=drv&&state.items.find(i=>i.status==='asked');$('tn').textContent=state.trip.name;$('goC').hidden=!(drv&&M);
